@@ -9,25 +9,25 @@
 
 ## The client bundle is vendored — do not try to recompile it
 
-**This is permanent, not a temporary gap.** The 0.8.157 source is confirmed unrecoverable — there is no path to ever getting it, so nothing here is a "for now." Any request to change the actual game (logic, layout, interaction, in-game copy, accessibility inside the component tree, anything beyond page-level CSS) needs to be declined or redirected, not investigated fresh each time.
+**This is permanent, not a temporary gap.** The 0.8.160 source is confirmed unrecoverable — there is no path to ever getting it, so nothing here is a "for now." Any request to change the actual game (logic, layout, interaction, in-game copy, accessibility inside the component tree, anything beyond page-level CSS) needs to be declined or redirected, not investigated fresh each time.
 
 This split is specific to Arcs. The other nine games under `haunt-roll-fail/` (`root/`, `vast/`, `coup/`, `doms/`, `dwam/`, `sehi/`, `suok/`, `yarg/`, `cthw/`, `inis/` — none of them currently wired up server-side) have no equivalent `vendor/` directory and would build from real, current source if any were ever brought online. Don't generalize this constraint to them.
 
-Production serves `haunt-roll-fail/vendor/hrf-fastopt-0.8.157.js`, copied in verbatim. It is **not** built from `haunt-roll-fail/*.scala` — that local source tree only goes up to version 0.8.140 and does not match what's live. The Dockerfile spells this out and enforces it:
+Production serves `haunt-roll-fail/vendor/hrf-fastopt-0.8.160.js`, copied in verbatim. It is **not** built from `haunt-roll-fail/*.scala` — that local source tree only goes up to version 0.8.140 and does not match what's live. The Dockerfile spells this out and enforces it:
 
 ```dockerfile
 # The haunt-roll-fail Scala source we have only goes up to 0.8.140; the
-# client bundle actually served is vendored from hrf.im's 0.8.157 build
+# client bundle actually served is vendored from hrf.im's 0.8.160 build
 # (see haunt-roll-fail/vendor/) since we don't have source for it.
 RUN mkdir -p /app/haunt-roll-fail/target/scala-2.13 \
-    && cp /app/haunt-roll-fail/vendor/hrf-fastopt-0.8.157.js /app/haunt-roll-fail/target/scala-2.13/hrf-fastopt.js
+    && cp /app/haunt-roll-fail/vendor/hrf-fastopt-0.8.160.js /app/haunt-roll-fail/target/scala-2.13/hrf-fastopt.js
 ```
 
 This runs unconditionally, after `sbt compile`, and clobbers whatever `sbt fastOptJS` would have produced.
 
 **Consequences — please follow these:**
 
-- **Never run `sbt fastOptJS`** (or any other attempt to recompile the client) expecting it to change what's served. Even a successful compile is discarded by the Docker build in favor of the vendored 0.8.157 bundle.
+- **Never run `sbt fastOptJS`** (or any other attempt to recompile the client) expecting it to change what's served. Even a successful compile is discarded by the Docker build in favor of the vendored 0.8.160 bundle.
 - **Editing `.scala` files under `haunt-roll-fail/`** (styles, layout, CSS-in-Scala, components, etc.) **has zero effect on production.** If you find yourself about to change something in there to fix a visual/CSS issue, stop — that's not the right file.
 - For CSS/visual/UI changes to the client: look at `haunt-roll-fail/index.html` first — it's real and unvendored, served as-is (inline `<style>`/`<script>` blocks live there), or at HTML templates in `good-game/GoodGame.scala`. If the requested change genuinely requires touching the client's own rendering logic (not just page-level HTML/CSS), say so explicitly and check with the user — the source needed to do that doesn't exist and never will.
 - Every override lives in `index.html`'s global `<style>` block, matched by a substring selector (`[class*="arcs-blue"]`, not `.arcs-blue`) because the compiled bundle emits compound class names in some contexts (`arcs-blue---arcs-title`, joined with `---`) as well as bare ones. There is zero compile-time signal if hrf.im ever ships a different build and these class names shift — if colors/styling suddenly look wrong in production with no corresponding commit, suspect that first and go re-inspect the live DOM rather than assuming a regression in our own code.
