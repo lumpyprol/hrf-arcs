@@ -20,10 +20,14 @@ Production serves `haunt-roll-fail/vendor/hrf-fastopt-0.8.160.js`, copied in ver
 # client bundle actually served is vendored from hrf.im's 0.8.160 build
 # (see haunt-roll-fail/vendor/) since we don't have source for it.
 RUN mkdir -p /app/haunt-roll-fail/target/scala-2.13 \
-    && cp /app/haunt-roll-fail/vendor/hrf-fastopt-0.8.160.js /app/haunt-roll-fail/target/scala-2.13/hrf-fastopt.js
+    && cp /app/haunt-roll-fail/vendor/hrf-fastopt-0.8.160.js /app/haunt-roll-fail/target/scala-2.13/hrf-fastopt.js \
+    && cp /app/haunt-roll-fail/vendor/hrf-fastopt-0.8.160.js /app/haunt-roll-fail/target/scala-2.13/hrf-fastopt-0.8.160.js \
+    && cp /app/haunt-roll-fail/vendor/hrf-fastopt-0.8.157.js /app/haunt-roll-fail/target/scala-2.13/hrf-fastopt-0.8.157.js
 ```
 
 This runs unconditionally, after `sbt compile`, and clobbers whatever `sbt fastOptJS` would have produced.
+
+**Games are pinned to the client version they were created with.** A game's journal (`/read/...`) starts with `version X`; the client reloads itself with `?version=X`, and `index.html` then loads `hrf-fastopt-X.js`, falling back to the unversioned `hrf-fastopt.js`. A newer client won't play an older game, so the fallback just gives an empty board. **When upgrading the bundle, add the new file and keep every older one that still has live games, each copied to its versioned name.** Don't replace the old one. Unversioned `hrf-fastopt.js` is the default for new games. (The 0.8.160 upgrade deleted 0.8.157 and broke every in-progress game until it was restored.)
 
 **Consequences — please follow these:**
 
