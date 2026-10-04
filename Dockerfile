@@ -23,8 +23,16 @@ RUN cd good-game && sbt compile
 # The haunt-roll-fail Scala source we have only goes up to 0.8.140; the
 # client bundle actually served is vendored from hrf.im's 0.8.160 build
 # (see haunt-roll-fail/vendor/) since we don't have source for it.
+#
+# Each game is pinned to the client version it was created with (the journal
+# records "version X"); the client reloads itself with ?version=X and
+# index.html then loads hrf-fastopt-X.js. So every version that still has
+# live games must stay here under its versioned name, or those games load an
+# empty board. Unversioned hrf-fastopt.js is the default for new games.
 RUN mkdir -p /app/haunt-roll-fail/target/scala-2.13 \
-    && cp /app/haunt-roll-fail/vendor/hrf-fastopt-0.8.160.js /app/haunt-roll-fail/target/scala-2.13/hrf-fastopt.js
+    && cp /app/haunt-roll-fail/vendor/hrf-fastopt-0.8.160.js /app/haunt-roll-fail/target/scala-2.13/hrf-fastopt.js \
+    && cp /app/haunt-roll-fail/vendor/hrf-fastopt-0.8.160.js /app/haunt-roll-fail/target/scala-2.13/hrf-fastopt-0.8.160.js \
+    && cp /app/haunt-roll-fail/vendor/hrf-fastopt-0.8.157.js /app/haunt-roll-fail/target/scala-2.13/hrf-fastopt-0.8.157.js
 
 ENV ARCS_URL=http://localhost:7070
 ENV ARCS_CDN=http://localhost:7070/hrf/
